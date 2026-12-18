@@ -14,7 +14,7 @@ import { z } from 'zod'
 import { store } from '@/app/store'
 import { groupApi, useGetInviteLinkQuery } from '@/app/services/group'
 
-import { Settings, QrCode, Dot } from 'lucide-react'
+import { Settings, QrCode, Dot, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
     Dialog,
@@ -157,7 +157,25 @@ function RouteComponent() {
                     )}
                 </div>
             </header>
-            {search.t === 'expenses' && (
+            {group.isLocked && (
+                <div className='m-4 mb-0 flex items-start gap-3 rounded-lg border bg-muted/50 p-3 text-sm'>
+                    <Lock className='size-4 mt-0.5 shrink-0 text-muted-foreground' />
+                    <p className='text-muted-foreground'>
+                        <span className='font-medium text-foreground'>
+                            This group is settled and locked.
+                        </span>{' '}
+                        Expenses can no longer be added, edited or deleted.
+                    </p>
+                </div>
+            )}
+            {!group.isLocked && group.lockedAt && (
+                <p className='mx-4 mt-3 text-xs text-muted-foreground'>
+                    Everyone is settled up. This group locks on{' '}
+                    {format(group.lockedAt, 'dd MMMM yyyy')} unless a new
+                    expense is added.
+                </p>
+            )}
+            {search.t === 'expenses' && !group.isLocked && (
                 <motion.div
                     style={{
                         opacity: isScrollable ? opacity : 1,

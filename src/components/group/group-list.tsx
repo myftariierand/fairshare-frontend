@@ -3,7 +3,7 @@ import { format, formatDistance } from 'date-fns'
 
 import { useGetGroupsQuery } from '@/app/services/group'
 
-import { Eye, Loader, Plus, Users } from 'lucide-react'
+import { Eye, Loader, Lock, Plus, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Image } from '@/components/ui/image'
 import { Spinner } from '@/components/ui/spinner'
@@ -138,8 +138,14 @@ const GroupList = () => {
                                                         }
                                                     />
                                                     <div className='flex flex-col grow'>
-                                                        <span className='font-semibold text-wrap'>
+                                                        <span className='flex items-center gap-1.5 font-semibold text-wrap'>
                                                             {group.name}
+                                                            {group.isLocked && (
+                                                                <Lock
+                                                                    className='size-3.5 text-muted-foreground'
+                                                                    aria-label='Locked'
+                                                                />
+                                                            )}
                                                         </span>
                                                         <span className='text-xs text-muted-foreground'>
                                                             {

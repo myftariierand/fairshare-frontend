@@ -48,8 +48,12 @@ function RouteComponent() {
                             {formatAmount(data.amount, group.currency)}
                         </h3>
                     </div>
-                    <EditTransactionDrawer transaction={data} />
-                    <DeleteTransactionDialog transactionId={data.id} />
+                    {!group.isLocked && (
+                        <>
+                            <EditTransactionDrawer transaction={data} />
+                            <DeleteTransactionDialog transactionId={data.id} />
+                        </>
+                    )}
                 </div>
                 <div className='text-muted-foreground'>
                     Added by{' '}
