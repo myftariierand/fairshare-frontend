@@ -37,9 +37,7 @@ import {
 import { useDrawerSlice } from '@/features/quick-actions/drawerSlice'
 
 const GroupSchema = z.object({
-    name: z.string().min(4, {
-        message: 'Name must be at least 4 characters.'
-    }),
+    name: z.string().trim().min(1, { message: 'Give the group a name' }),
     currency: z.string().min(1),
     cover: z.instanceof(File).optional()
 })
