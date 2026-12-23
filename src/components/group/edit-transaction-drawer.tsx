@@ -50,7 +50,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 
 const TransactionSchema = z.object({
     category: z.string(),
-    description: z.string(),
+    description: z.string().trim().min(1, 'Add a short description'),
     amount: z.string().refine(val => parseNumberInput(val) > 0, {
         message: 'Amount must be a positive number'
     }),

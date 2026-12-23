@@ -56,7 +56,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
 const TransactionSchema = z.object({
     category: z.string(),
-    description: z.string().min(4, 'Must be at least 4 characters long.'),
+    description: z.string().trim().min(1, 'Add a short description'),
     amount: z.string().refine(val => parseNumberInput(val) > 0, {
         message: 'Amount must be a positive number'
     }),
