@@ -5,7 +5,7 @@ import { Route as GroupLayout } from '@/routes/_auth/g/$group'
 
 import { useGetTasksQuery } from '@/app/services/task'
 
-import { formatAmount } from '@/lib/utils'
+import { convertAmount, formatAmount } from '@/lib/utils'
 
 import { TransactionType } from '@/types/common'
 
@@ -153,6 +153,21 @@ function RouteComponent() {
                                                 'never'
                                             )}
                                         </p>
+                                        {group.settleCurrency &&
+                                            group.settleRate && (
+                                                <p className='text-[10px] font-mono text-muted-foreground whitespace-nowrap'>
+                                                    ≈{' '}
+                                                    {formatAmount(
+                                                        convertAmount(
+                                                            balance,
+                                                            group.settleRate,
+                                                            group.settleCurrency
+                                                        ),
+                                                        group.settleCurrency,
+                                                        'never'
+                                                    )}
+                                                </p>
+                                            )}
                                     </div>
                                 </div>
                             )

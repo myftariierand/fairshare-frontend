@@ -52,6 +52,8 @@ type SettleUp = {
     amount: number
     description: string
     paidBy: string
+    // Paid in the group's settle-up currency, at the rate that was shown
+    paidIn?: { currency: string; rate: number }
 }
 
 export const transactionApi = api.injectEndpoints({

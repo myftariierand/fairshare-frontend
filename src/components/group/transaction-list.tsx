@@ -16,6 +16,15 @@ const TransactionList = () => {
     const params = Route.useParams()
     const group = Route.useLoaderData()
 
+    // What a settlement was paid as. The list leaves out the currency it was paid in, so that comes
+    // from the group's own copy of the transaction.
+    const settlementAmount = (id: string, amount: number) => {
+        const paid = group.transactions.find(t => t.id === id)
+        return paid?.paidCurrency && paid.paidAmount != null
+            ? formatAmount(paid.paidAmount, paid.paidCurrency)
+            : formatAmount(amount, group.currency)
+    }
+
     const { data, isLoading, isError, isSuccess } = useGetTransactionsQuery({
         groupId: params.group
     })
@@ -155,6 +164,14 @@ const TransactionList = () => {
                                             className='text-sm p-2 text-center text-muted-foreground font-medium'
                                         >
                                             {transaction.description}
+                                            <span className='font-mono text-xs'>
+                                                {' '}
+                                                &#x2022;{' '}
+                                                {settlementAmount(
+                                                    transaction.id,
+                                                    transaction.amount
+                                                )}
+                                            </span>
                                         </li>
                                     )
                                 )}

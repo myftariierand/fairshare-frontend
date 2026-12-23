@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 
 import { useSettleUpMutation } from '@/app/services/transaction'
 
-import { getErrorMessage, formatAmount } from '@/lib/utils'
+import { convertAmount, getErrorMessage, formatAmount } from '@/lib/utils'
 
 import { Route as GroupLayout } from '@/routes/_auth/g/$group'
 
@@ -30,13 +30,26 @@ const DebtsList = () => {
 
     const [settleUp, settleUpMutation] = useSettleUpMutation()
 
-    const handleSettleUp = async (debt: Settelment) => {
+    // The group's settle-up currency, if it has one: debts are shown and can be paid in it too
+    const settle =
+        group.settleCurrency && group.settleRate
+            ? { currency: group.settleCurrency, rate: group.settleRate }
+            : null
+    const inSettleCurrency = (amount: number) =>
+        settle ? convertAmount(amount, settle.rate, settle.currency) : 0
+
+    const handleSettleUp = async (
+        debt: Settelment,
+        paidInSettleCurrency = false
+    ) => {
         try {
             await settleUp({
                 groupId: group.id,
+                // Always the debt in the group currency, so it clears exactly
                 amount: debt.amount,
                 description: `${debt.to.name.split(' ')[0]} and ${debt.from.name.split(' ')[0]} have settled up!`,
-                paidBy: debt.from.id
+                paidBy: debt.from.id,
+                paidIn: paidInSettleCurrency && settle ? settle : undefined
             }).unwrap()
             router.invalidate()
         } catch (error) {
@@ -63,6 +76,16 @@ const DebtsList = () => {
                             <span className='text-muted-foreground'>owes</span>
                             &nbsp;
                             {formatAmount(debt.amount, group.currency)}
+                            {settle && (
+                                <span className='text-muted-foreground font-mono text-xs'>
+                                    &nbsp;(≈{' '}
+                                    {formatAmount(
+                                        inSettleCurrency(debt.amount),
+                                        settle.currency
+                                    )}
+                                    )
+                                </span>
+                            )}
                             &nbsp;
                             <span className='text-muted-foreground'>to</span>
                             &nbsp;
@@ -82,25 +105,69 @@ const DebtsList = () => {
                                         </AlertDialogTitle>
                                         <AlertDialogDescription>
                                             This will settle the debt between
-                                            you and {debt.from.name}.
+                                            you and {debt.from.name}
+                                            {settle
+                                                ? ` of ${formatAmount(debt.amount, group.currency)}. At 1 ${group.currency} = ${settle.rate} ${settle.currency}, that's ${formatAmount(inSettleCurrency(debt.amount), settle.currency)}. Which did they pay?`
+                                                : '.'}
                                         </AlertDialogDescription>
                                     </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>
+                                    {/* Two actions can sit side by side here, so one gap spaces every button */}
+                                    <AlertDialogFooter className='gap-2 sm:space-x-0'>
+                                        <AlertDialogCancel className='mt-0'>
                                             Cancel
                                         </AlertDialogCancel>
-                                        <AlertDialogAction
-                                            disabled={
-                                                settleUpMutation.isLoading
-                                            }
-                                            onClick={() => handleSettleUp(debt)}
-                                        >
-                                            {settleUpMutation.isLoading ? (
-                                                <Loader className='animate-spin' />
-                                            ) : (
-                                                'Settle Up'
-                                            )}
-                                        </AlertDialogAction>
+                                        {settle ? (
+                                            <>
+                                                <AlertDialogAction
+                                                    disabled={
+                                                        settleUpMutation.isLoading
+                                                    }
+                                                    onClick={() =>
+                                                        handleSettleUp(debt)
+                                                    }
+                                                >
+                                                    Paid{' '}
+                                                    {formatAmount(
+                                                        debt.amount,
+                                                        group.currency
+                                                    )}
+                                                </AlertDialogAction>
+                                                <AlertDialogAction
+                                                    disabled={
+                                                        settleUpMutation.isLoading
+                                                    }
+                                                    onClick={() =>
+                                                        handleSettleUp(
+                                                            debt,
+                                                            true
+                                                        )
+                                                    }
+                                                >
+                                                    Paid{' '}
+                                                    {formatAmount(
+                                                        inSettleCurrency(
+                                                            debt.amount
+                                                        ),
+                                                        settle.currency
+                                                    )}
+                                                </AlertDialogAction>
+                                            </>
+                                        ) : (
+                                            <AlertDialogAction
+                                                disabled={
+                                                    settleUpMutation.isLoading
+                                                }
+                                                onClick={() =>
+                                                    handleSettleUp(debt)
+                                                }
+                                            >
+                                                {settleUpMutation.isLoading ? (
+                                                    <Loader className='animate-spin' />
+                                                ) : (
+                                                    'Settle Up'
+                                                )}
+                                            </AlertDialogAction>
+                                        )}
                                     </AlertDialogFooter>
                                 </AlertDialogContent>
                             </AlertDialog>

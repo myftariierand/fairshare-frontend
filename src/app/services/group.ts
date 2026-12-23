@@ -53,12 +53,32 @@ export const groupApi = api.injectEndpoints({
         }),
         updateGroup: builder.mutation<
             Group,
-            { id: string; name: string; currency: string; cover?: File }
+            {
+                id: string
+                name: string
+                currency: string
+                // null clears it
+                settleCurrency: string | null
+                settleRate: number | null
+                cover?: File
+            }
         >({
-            query: ({ id, name, currency, cover }) => {
+            query: ({
+                id,
+                name,
+                currency,
+                settleCurrency,
+                settleRate,
+                cover
+            }) => {
                 const formData = new FormData()
                 formData.append('name', name)
                 formData.append('currency', currency)
+                formData.append('settleCurrency', settleCurrency ?? '')
+                formData.append(
+                    'settleRate',
+                    settleRate == null ? '' : String(settleRate)
+                )
 
                 if (cover) formData.append('cover', cover)
 
