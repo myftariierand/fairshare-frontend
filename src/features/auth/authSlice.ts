@@ -1,13 +1,23 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
+import {
+    getImpersonation,
+    type Impersonation
+} from '@/features/auth/impersonation'
+
 type AuthState = {
     token: string | null
     emailVerified: boolean
+    // Name of the user an admin is viewing the app as, in this tab only
+    impersonating: string | null
 }
 
+const impersonation = getImpersonation()
+
 const initialState: AuthState = {
-    token: null,
-    emailVerified: false
+    token: impersonation?.accessToken ?? null,
+    emailVerified: false,
+    impersonating: impersonation?.name ?? null
 }
 
 const authSlice = createSlice({
@@ -21,6 +31,10 @@ const authSlice = createSlice({
             const { accessToken } = action.payload
             state.token = accessToken
         },
+        impersonate: (state, action: PayloadAction<Impersonation>) => {
+            state.token = action.payload.accessToken
+            state.impersonating = action.payload.name
+        },
         setVerified: (state, action: PayloadAction<boolean>) => {
             state.emailVerified = action.payload
         },
@@ -30,6 +44,7 @@ const authSlice = createSlice({
     }
 })
 
-export const { setCredentials, setVerified, logout } = authSlice.actions
+export const { setCredentials, setVerified, logout, impersonate } =
+    authSlice.actions
 
 export default authSlice.reducer

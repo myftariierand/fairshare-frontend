@@ -8,6 +8,11 @@ import { Provider } from 'react-redux'
 import { store } from '@/app/store'
 
 import App from '@/App'
+import { impersonate } from '@/features/auth/authSlice'
+import {
+    getImpersonation,
+    startImpersonationFromUrl
+} from '@/features/auth/impersonation'
 
 import { routeTree } from './routeTree.gen'
 
@@ -26,12 +31,17 @@ declare module '@tanstack/react-router' {
 
 const rootElement = document.getElementById('root')!
 if (!rootElement.innerHTML) {
-    const root = createRoot(rootElement)
-    root.render(
-        <StrictMode>
-            <Provider store={store}>
-                <App />
-            </Provider>
-        </StrictMode>,
-    )
+    // Has to finish first, so the first profile request already goes out as the user
+    startImpersonationFromUrl().then(() => {
+        const impersonation = getImpersonation()
+        if (impersonation) store.dispatch(impersonate(impersonation))
+
+        createRoot(rootElement).render(
+            <StrictMode>
+                <Provider store={store}>
+                    <App />
+                </Provider>
+            </StrictMode>,
+        )
+    })
 }
