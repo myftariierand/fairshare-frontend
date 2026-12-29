@@ -6,6 +6,7 @@ import type {
 } from '@reduxjs/toolkit/query/react'
 import type { RootState } from '@/app/store'
 import { logout, setCredentials } from '@/features/auth/authSlice'
+import { endImpersonation } from '@/features/auth/impersonation'
 
 const baseQuery = fetchBaseQuery({
     baseUrl: import.meta.env.VITE_API_URL,
@@ -27,6 +28,18 @@ const baseQueryWithReauth: BaseQueryFn<
     FetchBaseQueryError
 > = async (args, api, extraOptions) => {
     let result = await baseQuery(args, api, extraOptions)
+
+    if (
+        result.error &&
+        result.error.status === 401 &&
+        (api.getState() as RootState).auth.impersonating
+    ) {
+        // There's no refresh token behind it, and refreshing would pick up whatever session the
+        // cookie holds instead, so the impersonation is simply over
+        window.alert('The impersonation session has ended.')
+        endImpersonation()
+        return result
+    }
 
     if (result.error && result.error.status === 401) {
         const refreshResult = await baseQuery(

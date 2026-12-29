@@ -1,6 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { useSelector } from 'react-redux'
+
 import { useLogoutMutation } from '@/app/services/auth'
+import type { RootState } from '@/app/store'
+import { endImpersonation } from '@/features/auth/impersonation'
 
 import { LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -23,6 +27,9 @@ export const Route = createFileRoute('/_auth/profile/settings')({
 function RouteComponent() {
     const { user } = Route.useRouteContext()
     const [logout, logoutMutation] = useLogoutMutation()
+    const impersonating = useSelector(
+        (state: RootState) => state.auth.impersonating
+    )
 
     return (
         <div className='flex flex-col flex-1 my-3 space-y-3 mx-2'>
@@ -65,7 +72,8 @@ function RouteComponent() {
             <Button
                 variant={'secondary'}
                 disabled={logoutMutation.isLoading}
-                onClick={() => logout()}
+                // Logging out would end the session behind the cookie, not this one
+                onClick={() => (impersonating ? endImpersonation() : logout())}
             >
                 <LogOut /> Logout
             </Button>
