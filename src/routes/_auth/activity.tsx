@@ -48,6 +48,15 @@ function RouteComponent() {
         {} as Record<string, AcitivityLog[]>
     )
 
+    // Who settled with whom, with the logged-in user first as "You"
+    const settledPair = (activity: AcitivityLog) => {
+        const payer = activity.user
+        const payee = activity.targetUser
+        if (payee?.id === user.id) return ['You', payer?.name]
+        if (payer?.id === user.id) return ['You', payee?.name]
+        return [payer?.name, payee?.name]
+    }
+
     const getLogConfig = (activity: AcitivityLog) => {
         const group = activity.snapshot?.group
         const transaction = activity.snapshot?.transaction
@@ -270,7 +279,8 @@ function RouteComponent() {
                     icon: <Handshake />,
                     label: (
                         <>
-                            You <span>and</span> {activity.targetUser?.name}
+                            {settledPair(activity)[0]} <span>and</span>{' '}
+                            {settledPair(activity)[1]}
                             <span> are settled in </span>
                             {group?.name}
                         </>
