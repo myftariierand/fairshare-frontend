@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { formatDistanceToNowStrict } from 'date-fns'
 
@@ -67,9 +67,10 @@ function RouteComponent() {
     const { data: activities } = useGetActivitiesInfiniteQuery()
 
     const details = user.groups
+    const [statsCurrency, setStatsCurrency] = useState<string>()
     const stats = useMemo(
-        () => computeMonthlyStats(user.id, details),
-        [user.id, details]
+        () => computeMonthlyStats(user.id, details, new Date(), statsCurrency),
+        [user.id, details, statsCurrency]
     )
     const transactions = useMemo(
         () => details.flatMap(group => group.transactions),
@@ -139,7 +140,12 @@ function RouteComponent() {
                         transactions={transactions}
                     />
 
-                    {stats && <MonthStats stats={stats} />}
+                    {stats && (
+                        <MonthStats
+                            stats={stats}
+                            onCurrencyChange={setStatsCurrency}
+                        />
+                    )}
 
                     {recent.length > 0 && (
                         <section>
@@ -306,7 +312,13 @@ function ActiveGroupCard({
     )
 }
 
-function MonthStats({ stats }: { stats: MonthlyStats }) {
+function MonthStats({
+    stats,
+    onCurrencyChange
+}: {
+    stats: MonthlyStats
+    onCurrencyChange: (currency: string) => void
+}) {
     const { currency, months } = stats
     const category = stats.topCategory
         ? transactionCategories[
@@ -320,7 +332,32 @@ function MonthStats({ stats }: { stats: MonthlyStats }) {
 
     return (
         <section className='space-y-2.5'>
-            <SectionLabel>This month · {currency}</SectionLabel>
+            <div className='flex min-h-7 items-center justify-between gap-2'>
+                <SectionLabel>This month · {currency}</SectionLabel>
+                {stats.currencies.length > 1 && (
+                    <div
+                        role='radiogroup'
+                        aria-label='Currency for monthly stats'
+                        className='flex gap-1 overflow-x-auto [scrollbar-width:none]'
+                    >
+                        {stats.currencies.map(code => (
+                            <Button
+                                key={code}
+                                role='radio'
+                                aria-checked={code === currency}
+                                size='sm'
+                                variant={
+                                    code === currency ? 'default' : 'outline'
+                                }
+                                className='h-7 shrink-0 rounded-full px-3 font-mono text-xs'
+                                onClick={() => onCurrencyChange(code)}
+                            >
+                                {code}
+                            </Button>
+                        ))}
+                    </div>
+                )}
+            </div>
             <div className='grid grid-cols-2 gap-2.5'>
                 <StatTile
                     // Full width only when the tiles after it would otherwise leave
