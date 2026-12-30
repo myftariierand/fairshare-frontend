@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { format } from 'date-fns'
 
@@ -21,32 +22,64 @@ import {
     Handshake,
     UserMinus
 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/_auth/activity')({
     component: RouteComponent
 })
 
+type Kind = 'expense' | 'payment' | 'group' | 'account'
+
+const FILTERS: { value: 'all' | Kind; label: string }[] = [
+    { value: 'all', label: 'All' },
+    { value: 'expense', label: 'Expenses' },
+    { value: 'payment', label: 'Payments' },
+    { value: 'group', label: 'Groups & friends' },
+    { value: 'account', label: 'Account' }
+]
+
+// Which filter each activity falls under, as in the app
+const kindOf = (action: ActivityAction): Kind => {
+    switch (action) {
+        case ActivityAction.USER_REGISTERED:
+        case ActivityAction.USER_CHANGED_PASSWORD:
+        case ActivityAction.USER_UPDATED_PROFILE:
+            return 'account'
+        case ActivityAction.TRANSACTION_CREATED:
+        case ActivityAction.TRANSACTION_UPDATED:
+        case ActivityAction.TRANSACTION_DELETED:
+            return 'expense'
+        case ActivityAction.TRANSACTION_SETTLED:
+            return 'payment'
+        default:
+            return 'group'
+    }
+}
+
 function RouteComponent() {
     const { data } = useGetActivitiesQuery({ page: 1 })
     const { user } = Route.useRouteContext()
+    const [filter, setFilter] = useState<'all' | Kind>('all')
 
-    const logs = data?.data.reduce(
-        (acc, item) => {
-            const date = new Date(item.createdAt)
-            const key = date.toLocaleString('default', {
-                month: 'long',
-                year: 'numeric'
-            })
+    const logs = data?.data
+        .filter(item => filter === 'all' || kindOf(item.action) === filter)
+        .reduce(
+            (acc, item) => {
+                const date = new Date(item.createdAt)
+                const key = date.toLocaleString('default', {
+                    month: 'long',
+                    year: 'numeric'
+                })
 
-            if (!acc[key]) {
-                acc[key] = []
-            }
+                if (!acc[key]) {
+                    acc[key] = []
+                }
 
-            acc[key].push(item)
-            return acc
-        },
-        {} as Record<string, AcitivityLog[]>
-    )
+                acc[key].push(item)
+                return acc
+            },
+            {} as Record<string, AcitivityLog[]>
+        )
 
     // The logged-in user reads as "You"
     const who = (u?: { id: string; name: string } | null) =>
@@ -305,6 +338,36 @@ function RouteComponent() {
             <div className='sticky top-0 bg-background h-14 flex items-center'>
                 <h1 className='font-bold text-xl'>Activity Logs</h1>
             </div>
+            <div
+                role='tablist'
+                className='flex gap-2 overflow-x-auto pb-2 -mx-2 px-2 [scrollbar-width:none]'
+            >
+                {FILTERS.map(f => (
+                    <Button
+                        key={f.value}
+                        role='tab'
+                        aria-selected={filter === f.value}
+                        size='sm'
+                        variant={filter === f.value ? 'default' : 'outline'}
+                        className='rounded-full shrink-0'
+                        onClick={() => setFilter(f.value)}
+                    >
+                        {f.label}
+                    </Button>
+                ))}
+            </div>
+            {data && logs && Object.keys(logs).length === 0 && (
+                <div className='py-16 text-center'>
+                    <p className='font-semibold'>
+                        {filter === 'all' ? 'No activity yet' : 'Nothing here'}
+                    </p>
+                    <p className='text-sm text-muted-foreground mt-1'>
+                        {filter === 'all'
+                            ? 'Expenses, payments and group changes will show up here.'
+                            : 'No activity of this type yet.'}
+                    </p>
+                </div>
+            )}
             <div className='gap-2 font-semibold'>
                 {logs &&
                     Object.keys(logs).map(key => {
