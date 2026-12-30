@@ -320,6 +320,7 @@ function MonthStats({ stats }: { stats: MonthlyStats }) {
             <SectionLabel>This month · {currency}</SectionLabel>
             <div className='grid grid-cols-2 gap-2.5'>
                 <StatTile
+                    className='col-span-2'
                     label='Your spending'
                     hint={
                         stats.change === null
@@ -329,14 +330,6 @@ function MonthStats({ stats }: { stats: MonthlyStats }) {
                 >
                     <p className='text-xl font-semibold tabular-nums'>
                         {formatAmount(stats.spent, currency)}
-                    </p>
-                </StatTile>
-                <StatTile
-                    label='Expenses'
-                    hint={`in ${stats.groups} group${stats.groups === 1 ? '' : 's'}`}
-                >
-                    <p className='font-mono text-xl font-semibold tabular-nums'>
-                        {stats.expenses}
                     </p>
                 </StatTile>
                 {stats.topCategory && (
@@ -440,14 +433,16 @@ function MonthStats({ stats }: { stats: MonthlyStats }) {
 function StatTile({
     label,
     hint,
-    children
+    children,
+    className
 }: {
     label: string
     hint: string
     children: ReactNode
+    className?: string
 }) {
     return (
-        <Card>
+        <Card className={className}>
             <CardContent className='space-y-1.5 p-3.5'>
                 <p className='text-sm text-muted-foreground'>{label}</p>
                 {children}
