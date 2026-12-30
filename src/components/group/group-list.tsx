@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Link, MatchRoute } from '@tanstack/react-router'
 import { format, formatDistance } from 'date-fns'
 
 import { useGetGroupsQuery } from '@/app/services/group'
 
-import { Eye, Loader, Lock, Plus, Users } from 'lucide-react'
+import { Eye, Loader, Lock, Plus, Search, Users } from 'lucide-react'
+import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Image } from '@/components/ui/image'
 import { Spinner } from '@/components/ui/spinner'
@@ -22,6 +24,8 @@ import {
 
 const GroupList = () => {
     const { data, isLoading, isError, isSuccess } = useGetGroupsQuery()
+    const [query, setQuery] = useState('')
+    const [settledOpen, setSettledOpen] = useState(true)
 
     let content
 
@@ -48,17 +52,38 @@ const GroupList = () => {
                 </div>
             )
         } else {
-            const activeGroups = data.filter(
+            const q = query.trim().toLowerCase()
+            const groups = q
+                ? data.filter(group => group.name.toLowerCase().includes(q))
+                : data
+            const activeGroups = groups.filter(
                 group =>
                     group._count.transactions === 0 || group.remainingDebts > 0
             )
-            const settledGroups = data.filter(
+            const settledGroups = groups.filter(
                 group =>
                     group._count.transactions > 0 && group.remainingDebts === 0
             )
 
             content = (
                 <>
+                    <div className='relative mb-4'>
+                        <Search className='pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground' />
+                        <Input
+                            type='search'
+                            value={query}
+                            onChange={event => setQuery(event.target.value)}
+                            placeholder='Search groups'
+                            aria-label='Search groups'
+                            autoComplete='off'
+                            className='h-12 pl-11'
+                        />
+                    </div>
+                    {groups.length === 0 && (
+                        <p className='py-8 text-center text-muted-foreground'>
+                            No groups match “{query.trim()}”
+                        </p>
+                    )}
                     {activeGroups.map(group => (
                         <Card key={group.id} className='mb-4'>
                             {!!group.cover && (
@@ -106,10 +131,15 @@ const GroupList = () => {
                         </Card>
                     ))}
                     {settledGroups.length > 0 && (
-                        <Collapsible className='grow'>
+                        <Collapsible
+                            open={settledOpen}
+                            onOpenChange={setSettledOpen}
+                            className='grow'
+                        >
                             <CollapsibleTrigger asChild>
                                 <Button variant={'ghost'} className='w-full'>
-                                    View Settled Groups ({settledGroups.length})
+                                    {settledOpen ? 'Hide' : 'Show'} Settled
+                                    Groups ({settledGroups.length})
                                 </Button>
                             </CollapsibleTrigger>
                             <CollapsibleContent
