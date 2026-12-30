@@ -48,6 +48,10 @@ function RouteComponent() {
         {} as Record<string, AcitivityLog[]>
     )
 
+    // The logged-in user reads as "You"
+    const who = (u?: { id: string; name: string } | null) =>
+        u?.id === user.id ? 'You' : u?.name
+
     // Who settled with whom, with the logged-in user first as "You"
     const settledPair = (activity: AcitivityLog) => {
         const payer = activity.user
@@ -151,9 +155,9 @@ function RouteComponent() {
                     icon: <UserSearch />,
                     label: (
                         <>
-                            {activity.user?.name}
+                            {who(activity.user)}
                             <span> invited </span>
-                            {activity.targetUser?.name}
+                            {who(activity.targetUser)}
                             <span> to join </span>
                             {group?.name}
                         </>
@@ -164,7 +168,7 @@ function RouteComponent() {
                     icon: <UserSearch />,
                     label: (
                         <>
-                            {activity.user?.name}
+                            {who(activity.user)}
                             <span> rejected invitation to join </span>
                             {group?.name}
                         </>
@@ -175,7 +179,7 @@ function RouteComponent() {
                     icon: <UserPlus />,
                     label: (
                         <>
-                            {activity.user?.name}
+                            {who(activity.user)}
                             <span> accepted invitation to join </span>
                             {group?.name}
                         </>
@@ -186,7 +190,7 @@ function RouteComponent() {
                     icon: <Users />,
                     label: (
                         <>
-                            {activity.user?.name}
+                            {who(activity.user)}
                             <span> updated </span>
                             {group?.name}
                         </>
@@ -197,8 +201,12 @@ function RouteComponent() {
                     icon: <UserMinus />,
                     label: (
                         <>
-                            {activity.targetUser?.name}
-                            <span> has been removed from </span>
+                            {who(activity.targetUser)}
+                            <span>
+                                {activity.targetUser?.id === user.id
+                                    ? ' have been removed from '
+                                    : ' has been removed from '}
+                            </span>
                             {group?.name}
                         </>
                     )
@@ -208,7 +216,7 @@ function RouteComponent() {
                     icon: <UserPlus />,
                     label: (
                         <>
-                            {activity.user?.name}
+                            {who(activity.user)}
                             <span> joined </span>
                             {group?.name}
                         </>
@@ -219,7 +227,7 @@ function RouteComponent() {
                     icon: <UserMinus />,
                     label: (
                         <>
-                            {activity.user?.name}
+                            {who(activity.user)}
                             <span> left </span>
                             {group?.name}
                         </>
@@ -240,7 +248,7 @@ function RouteComponent() {
                     icon: <ReceiptText />,
                     label: (
                         <>
-                            {activity.user?.name}
+                            {who(activity.user)}
                             <span> added </span>
                             {transaction?.description}
                             <span> to </span>
@@ -253,7 +261,7 @@ function RouteComponent() {
                     icon: <ReceiptText />,
                     label: (
                         <>
-                            {activity.user?.name}
+                            {who(activity.user)}
                             <span> update </span>
                             {transaction?.description}
                             <span> in </span>
@@ -266,7 +274,7 @@ function RouteComponent() {
                     icon: <ReceiptText />,
                     label: (
                         <>
-                            {activity.user?.name}
+                            {who(activity.user)}
                             <span> deleted </span>
                             {transaction?.description}
                             <span> from </span>
