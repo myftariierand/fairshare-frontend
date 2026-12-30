@@ -78,7 +78,7 @@ const SseHandler = () => {
                     break
                 case SseEventType.GROUP_DELETED:
                     store.dispatch(api.util.invalidateTags(['Group']))
-                    navigate({ to: '/' })
+                    navigate({ to: '/groups' })
                     break
                 case SseEventType.GROUP_MEMBER_REMOVED:
                     store.dispatch(

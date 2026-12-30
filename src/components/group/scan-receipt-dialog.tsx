@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useMatch } from '@tanstack/react-router'
 import { IDetectedBarcode, Scanner } from '@yudiel/react-qr-scanner'
 
 import { Route } from '@/routes/_auth/g/$group/index'
@@ -15,14 +14,13 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger
 } from '@/components/ui/alert-dialog'
-import { LoaderCircleIcon, LockIcon, ScanQrCodeIcon } from 'lucide-react'
+import { LoaderCircleIcon, ScanQrCodeIcon } from 'lucide-react'
 
 const ScanReceiptDialog = () => {
     const [open, setOpen] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
 
     const navigate = Route.useNavigate()
-    const groupMatch = useMatch({ from: '/_auth/g/$group', shouldThrow: false })
 
     const onScan = (result: IDetectedBarcode[]) => {
         const value = result[0].rawValue
@@ -61,24 +59,15 @@ const ScanReceiptDialog = () => {
             .finally(() => setIsLoading(false))
     }
 
-    // A locked group can't take new expenses, so the scan button gives way to a lock that
-    // holds its place in the navigation
-    if (groupMatch?.loaderData?.isLocked)
-        return (
-            <div
-                role='img'
-                aria-label='This group is locked'
-                title='This group is locked'
-                className='grid size-9 place-items-center rounded-md border text-muted-foreground'
-            >
-                <LockIcon className='size-4' />
-            </div>
-        )
-
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogTrigger asChild>
-                <Button size={'icon'}>
+                <Button
+                    size={'icon'}
+                    variant={'ghost'}
+                    aria-label='Scan a receipt'
+                    title='Scan a receipt'
+                >
                     <ScanQrCodeIcon />
                 </Button>
             </AlertDialogTrigger>

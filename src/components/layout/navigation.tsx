@@ -7,9 +7,8 @@ import { GroupInviteStatus } from '@/types/common'
 
 import { Route } from '@/routes/_auth'
 
-import { User, Activity, Users } from 'lucide-react'
+import { User, Activity, Users, House } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { QuickActionsButton } from '@/components/layout/quick-actions-button'
 import { PingIndicator } from '@/components/ui/ping-indicator'
 
 export const Navigation = () => {
@@ -31,12 +30,21 @@ export const Navigation = () => {
         <nav className='grid w-full max-w-md grid-cols-5 items-center border-t mb-safe-nav h-16 fixed bottom-0 bg-background'>
             <Link
                 to={'/'}
-                search={{ t: groupInvites?.length ? 'invites' : 'groups' }}
                 className='flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground'
                 activeProps={{
                     className: 'font-semibold text-foreground!'
                 }}
-                activeOptions={{ includeSearch: false }}
+                activeOptions={{ exact: true }}
+            >
+                <House />
+                Home
+            </Link>
+            <Link
+                to={'/groups'}
+                className='flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground'
+                activeProps={{
+                    className: 'font-semibold text-foreground!'
+                }}
             >
                 <Users />
                 <span className='relative'>
@@ -63,7 +71,6 @@ export const Navigation = () => {
                     )}
                 </span>
             </Link>
-            <QuickActionsButton />
             <Link
                 to={'/activity'}
                 className='flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground'

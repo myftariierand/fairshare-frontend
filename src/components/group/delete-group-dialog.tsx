@@ -27,7 +27,7 @@ const DeleteGroupDialog = () => {
         try {
             await deleteGroup({ id: params.group }).unwrap()
             toast.success('Group deleted')
-            navigate({ to: '/' })
+            navigate({ to: '/groups' })
         } catch (error) {
             toast.error('Something went wrong!')
         }

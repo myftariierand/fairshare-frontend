@@ -29,7 +29,7 @@ const LeaveGroupDialog = () => {
         try {
             await leaveGroup({ groupId: params.group }).unwrap()
             toast.success('Left group successfully')
-            navigate({ to: '/' })
+            navigate({ to: '/groups' })
         } catch (error) {
             toast.error(getErrorMessage(error))
         }

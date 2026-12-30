@@ -29,6 +29,7 @@ import EditGroupSheet from '@/components/group/edit-group-drawer'
 import ShareLinkDialog from '@/components/group/share-link-dialog'
 import { useScrollContainer } from '@/components/layout/scroll-container-context'
 import CreateTransactionDrawer from '@/components/group/create-transaction-drawer'
+import ScanReceiptDialog from '@/components/group/scan-receipt-dialog'
 import { Image } from '@/components/ui/image'
 
 export const Route = createFileRoute('/_auth/g/$group')({
@@ -116,6 +117,7 @@ function RouteComponent() {
                     </p>
                 </div>
                 <div className='flex items-center gap-2'>
+                    {!group.isLocked && <ScanReceiptDialog />}
                     <ShareLinkDialog groupId={group.id} />
                     <Dialog>
                         <DialogTrigger asChild>

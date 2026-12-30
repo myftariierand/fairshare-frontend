@@ -22,6 +22,7 @@ import { Route as DeleteAccountImport } from './routes/delete-account'
 import { Route as AuthImport } from './routes/_auth'
 import { Route as AuthIndexImport } from './routes/_auth/index'
 import { Route as AuthScanQrCodeImport } from './routes/_auth/scan-qr-code'
+import { Route as AuthGroupsImport } from './routes/_auth/groups'
 import { Route as AuthFriendsImport } from './routes/_auth/friends'
 import { Route as AuthActivityImport } from './routes/_auth/activity'
 import { Route as AuthProfileIndexImport } from './routes/_auth/profile.index'
@@ -97,6 +98,12 @@ const AuthIndexRoute = AuthIndexImport.update({
 const AuthScanQrCodeRoute = AuthScanQrCodeImport.update({
   id: '/scan-qr-code',
   path: '/scan-qr-code',
+  getParentRoute: () => AuthRoute,
+} as any)
+
+const AuthGroupsRoute = AuthGroupsImport.update({
+  id: '/groups',
+  path: '/groups',
   getParentRoute: () => AuthRoute,
 } as any)
 
@@ -242,6 +249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthFriendsImport
       parentRoute: typeof AuthImport
     }
+    '/_auth/groups': {
+      id: '/_auth/groups'
+      path: '/groups'
+      fullPath: '/groups'
+      preLoaderRoute: typeof AuthGroupsImport
+      parentRoute: typeof AuthImport
+    }
     '/_auth/scan-qr-code': {
       id: '/_auth/scan-qr-code'
       path: '/scan-qr-code'
@@ -337,6 +351,7 @@ const AuthGGroupRouteWithChildren = AuthGGroupRoute._addFileChildren(
 interface AuthRouteChildren {
   AuthActivityRoute: typeof AuthActivityRoute
   AuthFriendsRoute: typeof AuthFriendsRoute
+  AuthGroupsRoute: typeof AuthGroupsRoute
   AuthScanQrCodeRoute: typeof AuthScanQrCodeRoute
   AuthIndexRoute: typeof AuthIndexRoute
   AuthGGroupRoute: typeof AuthGGroupRouteWithChildren
@@ -349,6 +364,7 @@ interface AuthRouteChildren {
 const AuthRouteChildren: AuthRouteChildren = {
   AuthActivityRoute: AuthActivityRoute,
   AuthFriendsRoute: AuthFriendsRoute,
+  AuthGroupsRoute: AuthGroupsRoute,
   AuthScanQrCodeRoute: AuthScanQrCodeRoute,
   AuthIndexRoute: AuthIndexRoute,
   AuthGGroupRoute: AuthGGroupRouteWithChildren,
@@ -372,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/activity': typeof AuthActivityRoute
   '/friends': typeof AuthFriendsRoute
+  '/groups': typeof AuthGroupsRoute
   '/scan-qr-code': typeof AuthScanQrCodeRoute
   '/': typeof AuthIndexRoute
   '/g/$group': typeof AuthGGroupRouteWithChildren
@@ -395,6 +412,7 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/activity': typeof AuthActivityRoute
   '/friends': typeof AuthFriendsRoute
+  '/groups': typeof AuthGroupsRoute
   '/scan-qr-code': typeof AuthScanQrCodeRoute
   '/': typeof AuthIndexRoute
   '/join-group/$token': typeof AuthJoinGroupTokenRoute
@@ -419,6 +437,7 @@ export interface FileRoutesById {
   '/verify-email': typeof VerifyEmailRoute
   '/_auth/activity': typeof AuthActivityRoute
   '/_auth/friends': typeof AuthFriendsRoute
+  '/_auth/groups': typeof AuthGroupsRoute
   '/_auth/scan-qr-code': typeof AuthScanQrCodeRoute
   '/_auth/': typeof AuthIndexRoute
   '/_auth/g/$group': typeof AuthGGroupRouteWithChildren
@@ -445,6 +464,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/activity'
     | '/friends'
+    | '/groups'
     | '/scan-qr-code'
     | '/'
     | '/g/$group'
@@ -467,6 +487,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/activity'
     | '/friends'
+    | '/groups'
     | '/scan-qr-code'
     | '/'
     | '/join-group/$token'
@@ -489,6 +510,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/_auth/activity'
     | '/_auth/friends'
+    | '/_auth/groups'
     | '/_auth/scan-qr-code'
     | '/_auth/'
     | '/_auth/g/$group'
@@ -552,6 +574,7 @@ export const routeTree = rootRoute
       "children": [
         "/_auth/activity",
         "/_auth/friends",
+        "/_auth/groups",
         "/_auth/scan-qr-code",
         "/_auth/",
         "/_auth/g/$group",
@@ -591,6 +614,10 @@ export const routeTree = rootRoute
     },
     "/_auth/friends": {
       "filePath": "_auth/friends.tsx",
+      "parent": "/_auth"
+    },
+    "/_auth/groups": {
+      "filePath": "_auth/groups.tsx",
       "parent": "/_auth"
     },
     "/_auth/scan-qr-code": {
