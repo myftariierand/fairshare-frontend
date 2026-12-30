@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { format } from 'date-fns'
 
-import { useGetActivitiesQuery } from '@/app/services/activity'
+import { useGetActivitiesInfiniteQuery } from '@/app/services/activity'
 
 import { AcitivityLog, ActivityAction } from '@/types/acitivity'
 
@@ -20,7 +20,8 @@ import {
     UserPlus,
     ReceiptText,
     Handshake,
-    UserMinus
+    UserMinus,
+    Loader
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -57,12 +58,15 @@ const kindOf = (action: ActivityAction): Kind => {
 }
 
 function RouteComponent() {
-    const { data } = useGetActivitiesQuery({ page: 1 })
+    const { data, hasNextPage, fetchNextPage, isFetchingNextPage } =
+        useGetActivitiesInfiniteQuery()
     const { user } = Route.useRouteContext()
     const [filter, setFilter] = useState<'all' | Kind>('all')
 
-    const logs = data?.data
-        .filter(item => filter === 'all' || kindOf(item.action) === filter)
+    const items = data?.pages.flatMap(page => page.data)
+
+    const logs = items
+        ?.filter(item => filter === 'all' || kindOf(item.action) === filter)
         .reduce(
             (acc, item) => {
                 const date = new Date(item.createdAt)
@@ -364,7 +368,9 @@ function RouteComponent() {
                     <p className='text-sm text-muted-foreground mt-1'>
                         {filter === 'all'
                             ? 'Expenses, payments and group changes will show up here.'
-                            : 'No activity of this type yet.'}
+                            : hasNextPage
+                              ? 'Nothing in what has loaded so far. Load more to look further back.'
+                              : 'No activity of this type yet.'}
                     </p>
                 </div>
             )}
@@ -410,6 +416,21 @@ function RouteComponent() {
                         )
                     })}
             </div>
+            {hasNextPage && (
+                <div className='flex justify-center py-6'>
+                    <Button
+                        variant='outline'
+                        onClick={() => fetchNextPage()}
+                        disabled={isFetchingNextPage}
+                    >
+                        {isFetchingNextPage ? (
+                            <Loader className='animate-spin' />
+                        ) : (
+                            'Load more'
+                        )}
+                    </Button>
+                </div>
+            )}
         </div>
     )
 }
