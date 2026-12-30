@@ -314,13 +314,18 @@ function MonthStats({ stats }: { stats: MonthlyStats }) {
           ]
         : undefined
     const max = Math.max(...months.map(month => month.total))
+    const tilesAfter = [stats.topCategory, stats.topPartner].filter(
+        Boolean
+    ).length
 
     return (
         <section className='space-y-2.5'>
             <SectionLabel>This month · {currency}</SectionLabel>
             <div className='grid grid-cols-2 gap-2.5'>
                 <StatTile
-                    className='col-span-2'
+                    // Full width only when the tiles after it would otherwise leave
+                    // one alone on a row: with one other tile they sit side by side
+                    className={cn(tilesAfter !== 1 && 'col-span-2')}
                     label='Your spending'
                     hint={
                         stats.change === null
