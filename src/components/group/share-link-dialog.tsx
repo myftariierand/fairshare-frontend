@@ -54,7 +54,7 @@ const ShareLinkDialog = ({ groupId }: { groupId: string }) => {
                     <Share2 />
                 </Button>
             </DialogTrigger>
-            <DialogContent className='w-11/12 rounded-lg'>
+            <DialogContent className='w-11/12 grid-cols-[minmax(0,1fr)] rounded-lg'>
                 <DialogHeader>
                     <DialogTitle>Share this link</DialogTitle>
                     <DialogDescription className='text-balance'>
@@ -75,6 +75,7 @@ const ShareLinkDialog = ({ groupId }: { groupId: string }) => {
                 {inviteLink?.canReset && (
                     <Button
                         variant={'ghost'}
+                        className='h-auto min-h-9 whitespace-normal py-2 text-center'
                         onClick={handleReset}
                         disabled={isResetting}
                     >
