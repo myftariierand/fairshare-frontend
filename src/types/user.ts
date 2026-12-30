@@ -13,6 +13,7 @@ export type User = {
 
 export interface Group extends RootGroup {
     transactions: (Transaction & {
+        groupId: string
         paidById: string
         group: { currency: string }
     })[]
