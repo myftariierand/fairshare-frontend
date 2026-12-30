@@ -130,7 +130,7 @@ function RouteComponent() {
                     icon: <GitPullRequest />,
                     label: (
                         <>
-                            {activity.targetUser?.name}
+                            {activity.user?.name}
                             <span> accepted your friend request</span>
                         </>
                     )
